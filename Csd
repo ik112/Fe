@@ -1,0 +1,1536 @@
+# Buyer.gg — Complete Source Code
+
+---
+
+## `package.json`
+
+```json
+{
+  "name": "buyer-gg",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "next": "15.0.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "framer-motion": "^11.11.17",
+    "lucide-react": "^0.460.0",
+    "@radix-ui/react-accordion": "^1.2.1",
+    "@radix-ui/react-dialog": "^1.1.2",
+    "@radix-ui/react-slot": "^1.1.0",
+    "class-variance-authority": "^0.7.0",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^2.5.4"
+  },
+  "devDependencies": {
+    "typescript": "^5",
+    "@types/node": "^20",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "postcss": "^8",
+    "tailwindcss": "^3.4.1",
+    "autoprefixer": "^10.0.1",
+    "eslint": "^8",
+    "eslint-config-next": "15.0.3"
+  }
+}
+```
+
+---
+
+## `tsconfig.json`
+
+```json
+{
+  "compilerOptions": {
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "plugins": [{ "name": "next" }],
+    "paths": { "@/*": ["./src/*"] }
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "exclude": ["node_modules"]
+}
+```
+
+---
+
+## `next.config.mjs`
+
+```js
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  images: { remotePatterns: [] },
+  experimental: { optimizeCss: false },
+};
+export default nextConfig;
+```
+
+---
+
+## `postcss.config.mjs`
+
+```js
+/** @type {import('postcss-load-config').Config} */
+const config = {
+  plugins: { tailwindcss: {}, autoprefixer: {} },
+};
+export default config;
+```
+
+---
+
+## `tailwind.config.ts`
+
+```ts
+import type { Config } from "tailwindcss";
+
+const config: Config = {
+  darkMode: ["class"],
+  content: [
+    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+  ],
+  theme: {
+    extend: {
+      colors: {
+        background: "#0A0A0F",
+        surface: "#0D0D1A",
+        "surface-2": "#12121F",
+        "surface-3": "#1A1A2E",
+        border: "rgba(255,255,255,0.08)",
+        "border-hover": "rgba(255,255,255,0.16)",
+        purple: {
+          400: "#A78BFA",
+          500: "#8B5CF6",
+          600: "#7C3AED",
+          700: "#6D28D9",
+          900: "#2E1065",
+        },
+        blue: {
+          400: "#60A5FA",
+          500: "#3B82F6",
+          600: "#2563EB",
+        },
+        cyan: {
+          400: "#22D3EE",
+          500: "#06B6D4",
+        },
+        ghost: "#F8FAFC",
+        muted: "#94A3B8",
+        "muted-2": "#64748B",
+      },
+      fontFamily: {
+        sans: ["Inter", "system-ui", "sans-serif"],
+        mono: ["JetBrains Mono", "monospace"],
+      },
+      backgroundImage: {
+        "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
+        "gradient-hero":
+          "radial-gradient(ellipse 80% 60% at 50% -10%, rgba(124,58,237,0.3) 0%, rgba(59,130,246,0.1) 50%, transparent 100%)",
+        "gradient-purple-blue": "linear-gradient(135deg, #7C3AED 0%, #3B82F6 100%)",
+        "gradient-card":
+          "linear-gradient(135deg, rgba(124,58,237,0.1) 0%, rgba(59,130,246,0.05) 100%)",
+        "gradient-glow":
+          "radial-gradient(circle at center, rgba(124,58,237,0.15) 0%, transparent 70%)",
+        "noise-texture": "url('/noise.svg')",
+      },
+      boxShadow: {
+        "glow-purple": "0 0 40px rgba(124,58,237,0.3)",
+        "glow-blue": "0 0 40px rgba(59,130,246,0.2)",
+        "glow-sm": "0 0 20px rgba(124,58,237,0.2)",
+        card: "0 1px 0 rgba(255,255,255,0.05), 0 4px 24px rgba(0,0,0,0.4)",
+        "card-hover":
+          "0 1px 0 rgba(255,255,255,0.08), 0 8px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(124,58,237,0.2)",
+      },
+      animation: {
+        "float-slow": "float 6s ease-in-out infinite",
+        "float-medium": "float 4s ease-in-out infinite",
+        "pulse-glow": "pulseGlow 3s ease-in-out infinite",
+        "spin-slow": "spin 8s linear infinite",
+        shimmer: "shimmer 2s linear infinite",
+        "slide-up": "slideUp 0.5s ease-out forwards",
+        "fade-in": "fadeIn 0.5s ease-out forwards",
+      },
+      keyframes: {
+        float: {
+          "0%, 100%": { transform: "translateY(0px)" },
+          "50%": { transform: "translateY(-12px)" },
+        },
+        pulseGlow: {
+          "0%, 100%": { opacity: "0.4" },
+          "50%": { opacity: "0.8" },
+        },
+        shimmer: {
+          "0%": { backgroundPosition: "-1000px 0" },
+          "100%": { backgroundPosition: "1000px 0" },
+        },
+        slideUp: {
+          "0%": { opacity: "0", transform: "translateY(20px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+        fadeIn: {
+          "0%": { opacity: "0" },
+          "100%": { opacity: "1" },
+        },
+      },
+      borderRadius: {
+        "2xl": "1rem",
+        "3xl": "1.5rem",
+        "4xl": "2rem",
+      },
+    },
+  },
+  plugins: [],
+};
+
+export default config;
+```
+
+---
+
+## `vercel.json`
+
+```json
+{
+  "framework": "nextjs",
+  "buildCommand": "npm run build",
+  "devCommand": "npm run dev",
+  "installCommand": "npm install",
+  "outputDirectory": ".next",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-XSS-Protection", "value": "1; mode=block" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+      ]
+    },
+    {
+      "source": "/fonts/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    }
+  ]
+}
+```
+
+---
+
+## `src/lib/utils.ts`
+
+```ts
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+```
+
+---
+
+## `src/app/globals.css`
+
+```css
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #0A0A0F;
+  --surface: #0D0D1A;
+  --surface-2: #12121F;
+  --surface-3: #1A1A2E;
+  --purple: #7C3AED;
+  --blue: #3B82F6;
+  --cyan: #06B6D4;
+  --ghost: #F8FAFC;
+  --muted: #94A3B8;
+}
+
+* { box-sizing: border-box; padding: 0; margin: 0; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+
+body {
+  background-color: #0A0A0F;
+  color: #F8FAFC;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #0A0A0F; }
+::-webkit-scrollbar-thumb { background: rgba(124,58,237,0.4); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(124,58,237,0.7); }
+
+::selection { background: rgba(124,58,237,0.4); color: #F8FAFC; }
+
+:focus-visible { outline: 2px solid rgba(124,58,237,0.7); outline-offset: 2px; border-radius: 4px; }
+
+.glass-card {
+  background: rgba(13,13,26,0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.07);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.05), 0 4px 24px rgba(0,0,0,0.4);
+  transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+.glass-card:hover {
+  border-color: rgba(124,58,237,0.25);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.08), 0 8px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(124,58,237,0.15);
+  transform: translateY(-2px);
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #A78BFA 0%, #60A5FA 50%, #22D3EE 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-border { position: relative; }
+.gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(124,58,237,0.5), rgba(59,130,246,0.5), rgba(6,182,212,0.3));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.hero-grid {
+  background-image:
+    linear-gradient(rgba(124,58,237,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124,58,237,0.05) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+.btn-gradient {
+  background: linear-gradient(135deg, #7C3AED, #3B82F6);
+  position: relative;
+  transition: all 0.3s ease;
+}
+.btn-gradient::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #8B5CF6, #60A5FA);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.btn-gradient:hover::before { opacity: 1; }
+.btn-gradient span { position: relative; z-index: 1; }
+
+.section-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(124,58,237,0.3), rgba(59,130,246,0.3), transparent);
+}
+
+.badge-purple {
+  background: rgba(124,58,237,0.15);
+  border: 1px solid rgba(124,58,237,0.3);
+  color: #A78BFA;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.product-card {
+  background: linear-gradient(135deg, rgba(124,58,237,0.08) 0%, rgba(59,130,246,0.04) 100%);
+  border: 1px solid rgba(255,255,255,0.07);
+  transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+.product-card:hover {
+  border-color: rgba(124,58,237,0.3);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(124,58,237,0.2);
+}
+
+.accordion-content { overflow: hidden; }
+.mobile-menu-open { overflow: hidden; }
+
+.stat-card:hover .stat-number {
+  background: linear-gradient(135deg, #C4B5FD, #93C5FD, #67E8F9);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+```
+
+---
+
+## `src/app/layout.tsx`
+
+```tsx
+import type { Metadata, Viewport } from "next";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: {
+    default: "Buyer.gg — Buy & Sell Digital Assets Safely",
+    template: "%s | Buyer.gg",
+  },
+  description:
+    "Buyer.gg is the trusted marketplace for buying and selling gaming accounts, in-game items, skins, gift cards, software keys, and digital products. Secure payments, verified sellers, instant delivery.",
+  keywords: [
+    "buy gaming accounts", "sell gaming accounts", "digital marketplace",
+    "game accounts", "valorant accounts", "fortnite accounts", "steam accounts",
+    "minecraft accounts", "gift cards", "software keys", "digital products",
+    "trusted marketplace", "buyer protection", "secure gaming marketplace",
+  ],
+  authors: [{ name: "Buyer.gg" }],
+  creator: "Buyer.gg",
+  publisher: "Buyer.gg",
+  robots: {
+    index: true, follow: true,
+    googleBot: { index: true, follow: true, "max-video-preview": -1, "max-image-preview": "large", "max-snippet": -1 },
+  },
+  openGraph: {
+    type: "website", locale: "en_US", url: "https://buyer.gg", siteName: "Buyer.gg",
+    title: "Buyer.gg — Buy & Sell Digital Assets Safely",
+    description: "Trusted marketplace for gaming accounts, skins, gift cards, software keys and digital products.",
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Buyer.gg — The Premium Digital Marketplace" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Buyer.gg — Buy & Sell Digital Assets Safely",
+    description: "Trusted marketplace for gaming accounts, skins, gift cards, and digital products.",
+    images: ["/og-image.png"],
+    creator: "@buyergg",
+  },
+  metadataBase: new URL("https://buyer.gg"),
+  alternates: { canonical: "/" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0A0A0F",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className="dark" suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="manifest" href="/manifest.json" />
+      </head>
+      <body className="bg-background text-ghost antialiased">{children}</body>
+    </html>
+  );
+}
+```
+
+---
+
+## `src/app/page.tsx`
+
+```tsx
+import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
+import { HeroSection } from "@/components/sections/HeroSection";
+import { TrustSection } from "@/components/sections/TrustSection";
+import { CategoriesSection } from "@/components/sections/CategoriesSection";
+import { MarketplacePreview } from "@/components/sections/MarketplacePreview";
+import { StatsSection } from "@/components/sections/StatsSection";
+import { FeaturesSection } from "@/components/sections/FeaturesSection";
+import { TestimonialsSection } from "@/components/sections/TestimonialsSection";
+import { FAQSection } from "@/components/sections/FAQSection";
+import { CTASection } from "@/components/sections/CTASection";
+import { BackToTop } from "@/components/ui/BackToTop";
+
+export default function Home() {
+  return (
+    <>
+      <Navbar />
+      <main className="relative overflow-hidden">
+        <HeroSection />
+        <TrustSection />
+        <CategoriesSection />
+        <MarketplacePreview />
+        <StatsSection />
+        <FeaturesSection />
+        <TestimonialsSection />
+        <FAQSection />
+        <CTASection />
+      </main>
+      <Footer />
+      <BackToTop />
+    </>
+  );
+}
+```
+
+---
+
+## `src/app/sitemap.ts`
+
+```ts
+import { MetadataRoute } from "next";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  return [
+    { url: "https://buyer.gg", lastModified: new Date(), changeFrequency: "daily", priority: 1 },
+    { url: "https://buyer.gg/marketplace", lastModified: new Date(), changeFrequency: "hourly", priority: 0.9 },
+    { url: "https://buyer.gg/sell", lastModified: new Date(), changeFrequency: "weekly", priority: 0.8 },
+    { url: "https://buyer.gg/categories", lastModified: new Date(), changeFrequency: "daily", priority: 0.8 },
+    { url: "https://buyer.gg/blog", lastModified: new Date(), changeFrequency: "daily", priority: 0.6 },
+    { url: "https://buyer.gg/support", lastModified: new Date(), changeFrequency: "monthly", priority: 0.5 },
+    { url: "https://buyer.gg/privacy-policy", lastModified: new Date(), changeFrequency: "monthly", priority: 0.3 },
+    { url: "https://buyer.gg/terms", lastModified: new Date(), changeFrequency: "monthly", priority: 0.3 },
+  ];
+}
+```
+
+---
+
+## `src/components/layout/Navbar.tsx`
+
+```tsx
+"use client";
+
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Menu, X, Zap } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const navLinks = [
+  { label: "Home", href: "#" },
+  { label: "Marketplace", href: "#marketplace" },
+  { label: "Sell", href: "#sell" },
+  { label: "Categories", href: "#categories" },
+  { label: "Blog", href: "#blog" },
+  { label: "Contact", href: "#contact" },
+];
+
+export function Navbar() {
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (mobileOpen) document.body.classList.add("mobile-menu-open");
+    else document.body.classList.remove("mobile-menu-open");
+    return () => document.body.classList.remove("mobile-menu-open");
+  }, [mobileOpen]);
+
+  return (
+    <>
+      <motion.header
+        initial={{ y: -80, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        className={cn(
+          "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
+          scrolled
+            ? "bg-[rgba(10,10,15,0.85)] backdrop-blur-xl border-b border-white/[0.06] shadow-[0_1px_0_rgba(255,255,255,0.04)]"
+            : "bg-transparent"
+        )}
+        role="banner"
+      >
+        <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16" aria-label="Main navigation">
+          <a href="#" className="flex items-center gap-2 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 rounded-lg" aria-label="Buyer.gg — Home">
+            <div className="w-8 h-8 rounded-lg bg-gradient-purple-blue flex items-center justify-center shadow-glow-sm group-hover:shadow-glow-purple transition-shadow duration-300">
+              <Zap className="w-4 h-4 text-white" fill="white" />
+            </div>
+            <span className="font-bold text-xl tracking-tight">
+              <span className="text-ghost">Buyer</span>
+              <span className="gradient-text">.gg</span>
+            </span>
+          </a>
+
+          <ul className="hidden md:flex items-center gap-1" role="list">
+            {navLinks.map((link) => (
+              <li key={link.label}>
+                <a href={link.href} className="px-3 py-2 text-sm font-medium text-muted hover:text-ghost transition-colors duration-200 rounded-md hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500">
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <div className="hidden md:flex items-center gap-3">
+            <a href="#login" className="px-4 py-2 text-sm font-medium text-muted hover:text-ghost transition-colors duration-200 rounded-lg hover:bg-white/[0.04]">Login</a>
+            <a href="#signup" className="px-4 py-2 text-sm font-semibold text-white rounded-lg btn-gradient relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background">
+              <span>Sign Up Free</span>
+            </a>
+          </div>
+
+          <button
+            onClick={() => setMobileOpen(!mobileOpen)}
+            className="md:hidden p-2 rounded-lg text-muted hover:text-ghost hover:bg-white/[0.04] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-menu"
+          >
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </nav>
+      </motion.header>
+
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            id="mobile-menu"
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="fixed inset-x-0 top-16 z-40 md:hidden"
+            role="dialog"
+            aria-label="Mobile navigation menu"
+          >
+            <div className="bg-[rgba(10,10,15,0.97)] backdrop-blur-xl border-b border-white/[0.06] px-4 py-6 space-y-1">
+              {navLinks.map((link, i) => (
+                <motion.a
+                  key={link.label}
+                  href={link.href}
+                  initial={{ opacity: 0, x: -16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: i * 0.04 }}
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center px-4 py-3 text-base font-medium text-muted hover:text-ghost hover:bg-white/[0.04] rounded-xl transition-colors"
+                >
+                  {link.label}
+                </motion.a>
+              ))}
+              <div className="pt-4 border-t border-white/[0.06] flex flex-col gap-2">
+                <a href="#login" className="px-4 py-3 text-center text-base font-medium text-muted hover:text-ghost hover:bg-white/[0.04] rounded-xl transition-colors" onClick={() => setMobileOpen(false)}>Login</a>
+                <a href="#signup" className="px-4 py-3 text-center text-base font-semibold text-white rounded-xl btn-gradient" onClick={() => setMobileOpen(false)}>
+                  <span>Sign Up Free</span>
+                </a>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
+```
+
+---
+
+## `src/components/layout/Footer.tsx`
+
+```tsx
+"use client";
+
+import { Zap, Twitter, Github, MessageCircle, Send, Youtube } from "lucide-react";
+
+const footerLinks = {
+  Marketplace: [
+    { label: "Browse All", href: "#" },
+    { label: "Gaming Accounts", href: "#" },
+    { label: "In-Game Items", href: "#" },
+    { label: "Gift Cards", href: "#" },
+    { label: "Software Keys", href: "#" },
+    { label: "Digital Services", href: "#" },
+  ],
+  Sellers: [
+    { label: "Start Selling", href: "#" },
+    { label: "Seller Dashboard", href: "#" },
+    { label: "Pricing & Fees", href: "#" },
+    { label: "Verification", href: "#" },
+    { label: "Seller Guide", href: "#" },
+  ],
+  Support: [
+    { label: "Help Center", href: "#" },
+    { label: "Contact Us", href: "#" },
+    { label: "Dispute Center", href: "#" },
+    { label: "Report Fraud", href: "#" },
+    { label: "System Status", href: "#" },
+  ],
+  Company: [
+    { label: "About Us", href: "#" },
+    { label: "Blog", href: "#" },
+    { label: "Careers", href: "#" },
+    { label: "Privacy Policy", href: "#" },
+    { label: "Terms of Service", href: "#" },
+  ],
+};
+
+const socials = [
+  { icon: Twitter, label: "Twitter / X", href: "#" },
+  { icon: MessageCircle, label: "Discord", href: "#" },
+  { icon: Send, label: "Telegram", href: "#" },
+  { icon: Youtube, label: "YouTube", href: "#" },
+  { icon: Github, label: "GitHub", href: "#" },
+];
+
+export function Footer() {
+  return (
+    <footer className="relative bg-surface border-t border-white/[0.06]" role="contentinfo" aria-label="Site footer">
+      <div className="section-divider" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-12 mb-16">
+          <div className="lg:col-span-1 space-y-4">
+            <a href="#" className="flex items-center gap-2 w-fit" aria-label="Buyer.gg">
+              <div className="w-9 h-9 rounded-xl bg-gradient-purple-blue flex items-center justify-center">
+                <Zap className="w-5 h-5 text-white" fill="white" />
+              </div>
+              <span className="font-bold text-2xl">
+                <span className="text-ghost">Buyer</span>
+                <span className="gradient-text">.gg</span>
+              </span>
+            </a>
+            <p className="text-sm text-muted leading-relaxed max-w-xs">
+              The most trusted marketplace for digital assets. Buy and sell with confidence.
+            </p>
+            <div className="flex items-center gap-2 pt-2" role="list" aria-label="Social media links">
+              {socials.map(({ icon: Icon, label, href }) => (
+                <a key={label} href={href} aria-label={label}
+                  className="w-9 h-9 rounded-lg border border-white/[0.08] flex items-center justify-center text-muted-2 hover:text-ghost hover:border-purple-600/40 hover:bg-purple-600/10 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500">
+                  <Icon className="w-4 h-4" />
+                </a>
+              ))}
+            </div>
+          </div>
+          <div className="lg:col-span-4 grid grid-cols-2 sm:grid-cols-4 gap-8">
+            {Object.entries(footerLinks).map(([category, links]) => (
+              <div key={category}>
+                <h3 className="text-xs font-semibold uppercase tracking-widest text-muted-2 mb-4">{category}</h3>
+                <ul className="space-y-2.5" role="list">
+                  {links.map(({ label, href }) => (
+                    <li key={label}>
+                      <a href={href} className="text-sm text-muted hover:text-ghost transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 rounded">
+                        {label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="pt-8 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-sm text-muted-2">© {new Date().getFullYear()} Buyer.gg. All rights reserved.</p>
+          <div className="flex items-center gap-6 text-sm text-muted-2">
+            <a href="#" className="hover:text-muted transition-colors">Privacy</a>
+            <a href="#" className="hover:text-muted transition-colors">Terms</a>
+            <a href="#" className="hover:text-muted transition-colors">Cookies</a>
+          </div>
+          <div className="flex items-center gap-2 text-xs text-muted-2">
+            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" aria-hidden="true" />
+            <span>All systems operational</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+```
+
+---
+
+## `src/components/ui/BackToTop.tsx`
+
+```tsx
+"use client";
+
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ChevronUp } from "lucide-react";
+
+export function BackToTop() {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setVisible(window.scrollY > 500);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <AnimatePresence>
+      {visible && (
+        <motion.button
+          initial={{ opacity: 0, scale: 0.8, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.8, y: 20 }}
+          transition={{ duration: 0.25 }}
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          className="fixed bottom-8 right-8 z-50 w-12 h-12 rounded-2xl btn-gradient flex items-center justify-center shadow-glow-sm hover:shadow-glow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-shadow"
+          aria-label="Scroll back to top"
+        >
+          <span className="relative z-10">
+            <ChevronUp className="w-5 h-5 text-white" aria-hidden="true" />
+          </span>
+        </motion.button>
+      )}
+    </AnimatePresence>
+  );
+}
+```
+
+---
+
+## `src/components/sections/HeroSection.tsx`
+
+```tsx
+"use client";
+
+import { motion } from "framer-motion";
+import { ArrowRight, Star, ShieldCheck, TrendingUp } from "lucide-react";
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 32 },
+  show: (i: number) => ({
+    opacity: 1, y: 0,
+    transition: { delay: i * 0.1, duration: 0.6, ease: [0.22, 1, 0.36, 1] },
+  }),
+};
+
+const floatingCards = [
+  { icon: ShieldCheck, label: "Buyer Protection", sub: "100% Guarantee", color: "from-green-500/20 to-emerald-500/10", iconColor: "text-emerald-400", delay: 0, position: "top-8 -left-12" },
+  { icon: Star, label: "Top Rated", sub: "4.9 / 5.0 Stars", color: "from-yellow-500/20 to-orange-500/10", iconColor: "text-yellow-400", delay: 0.15, position: "top-20 -right-10" },
+  { icon: TrendingUp, label: "Active Orders", sub: "2,847 Today", color: "from-purple-500/20 to-blue-500/10", iconColor: "text-purple-400", delay: 0.3, position: "bottom-16 -left-8" },
+];
+
+const dashboardItems = [
+  { game: "Valorant", rank: "Radiant", price: "$89.99", badge: "Verified", color: "#FF4655" },
+  { game: "Steam", rank: "Prime + 2400h", price: "$34.50", badge: "Hot", color: "#1B2838" },
+  { game: "Fortnite", rank: "OG Skins Bundle", price: "$127.00", badge: "Featured", color: "#00BFFF" },
+  { game: "Minecraft", rank: "Java + Bedrock", price: "$18.99", badge: "Instant", color: "#6B8E23" },
+];
+
+export function HeroSection() {
+  return (
+    <section id="hero" className="relative min-h-screen flex items-center pt-16 overflow-hidden" aria-label="Hero section">
+      <div className="absolute inset-0 hero-grid opacity-40" aria-hidden="true" />
+      <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse 90% 60% at 50% -5%, rgba(124,58,237,0.28) 0%, rgba(59,130,246,0.12) 45%, transparent 80%)" }} aria-hidden="true" />
+
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        <div className="space-y-8">
+          <motion.div custom={0} variants={fadeUp} initial="hidden" animate="show">
+            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full badge-purple text-xs font-semibold tracking-wider">
+              <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse" aria-hidden="true" />
+              Trusted by 250,000+ users worldwide
+            </span>
+          </motion.div>
+
+          <motion.h1 custom={1} variants={fadeUp} initial="hidden" animate="show" className="text-5xl sm:text-6xl lg:text-7xl font-black leading-[1.05] tracking-tight text-balance">
+            Buy &amp; Sell{" "}
+            <span className="block"><span className="gradient-text">Digital Assets</span></span>
+            Safely
+          </motion.h1>
+
+          <motion.p custom={2} variants={fadeUp} initial="hidden" animate="show" className="text-lg sm:text-xl text-muted leading-relaxed max-w-xl">
+            The trusted marketplace for gaming accounts, skins, gift cards, software keys, and digital products. Every transaction protected.
+          </motion.p>
+
+          <motion.div custom={3} variants={fadeUp} initial="hidden" animate="show" className="flex flex-wrap items-center gap-4">
+            <a href="#marketplace" className="group inline-flex items-center gap-2 px-6 py-3.5 text-base font-semibold text-white rounded-xl btn-gradient shadow-glow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-all" aria-label="Browse the marketplace">
+              <span>Browse Marketplace</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
+            </a>
+            <a href="#sell" className="inline-flex items-center gap-2 px-6 py-3.5 text-base font-semibold text-ghost rounded-xl border border-white/[0.12] hover:border-white/[0.22] hover:bg-white/[0.04] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500">
+              Start Selling
+            </a>
+          </motion.div>
+
+          <motion.div custom={4} variants={fadeUp} initial="hidden" animate="show" className="flex items-center gap-4 pt-2">
+            <div className="flex -space-x-2" aria-label="User avatars">
+              {["7C3AED", "3B82F6", "10B981", "F59E0B", "EF4444"].map((color, i) => (
+                <div key={i} className="w-8 h-8 rounded-full border-2 border-background flex items-center justify-center text-xs font-bold text-white" style={{ backgroundColor: `#${color}` }} aria-hidden="true">
+                  {String.fromCharCode(65 + i)}
+                </div>
+              ))}
+            </div>
+            <div>
+              <div className="flex items-center gap-1" aria-label="4.9 out of 5 stars">
+                {[...Array(5)].map((_, i) => <Star key={i} className="w-3.5 h-3.5 text-yellow-400 fill-yellow-400" aria-hidden="true" />)}
+              </div>
+              <p className="text-xs text-muted mt-0.5"><span className="text-ghost font-semibold">50,000+</span> successful orders</p>
+            </div>
+          </motion.div>
+        </div>
+
+        <motion.div initial={{ opacity: 0, x: 48, scale: 0.95 }} animate={{ opacity: 1, x: 0, scale: 1 }} transition={{ delay: 0.3, duration: 0.8, ease: [0.22, 1, 0.36, 1] }} className="relative" aria-hidden="true">
+          {floatingCards.map(({ icon: Icon, label, sub, color, iconColor, delay, position }, i) => (
+            <motion.div key={i} className={`absolute ${position} z-10 hidden xl:block`} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.6 + delay, duration: 0.5 }} style={{ animation: `float ${4 + i}s ease-in-out infinite ${delay}s` }}>
+              <div className={`glass-card rounded-2xl px-4 py-3 flex items-center gap-3 bg-gradient-to-r ${color} backdrop-blur-xl`}>
+                <div className={`w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center ${iconColor}`}><Icon className="w-4 h-4" /></div>
+                <div>
+                  <p className="text-xs font-semibold text-ghost">{label}</p>
+                  <p className="text-xs text-muted">{sub}</p>
+                </div>
+              </div>
+            </motion.div>
+          ))}
+
+          <div className="glass-card rounded-3xl p-1 gradient-border">
+            <div className="bg-surface-2 rounded-[22px] overflow-hidden">
+              <div className="px-5 py-4 border-b border-white/[0.06] flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="w-2.5 h-2.5 rounded-full bg-red-500/70" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/70" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-green-500/70" />
+                </div>
+                <div className="flex-1 mx-4">
+                  <div className="bg-surface-3 rounded-lg px-3 py-1.5 text-xs text-muted-2 font-mono text-center max-w-[200px] mx-auto">buyer.gg/marketplace</div>
+                </div>
+                <div className="w-16" />
+              </div>
+              <div className="p-5 space-y-3">
+                <div className="bg-surface-3 rounded-xl px-4 py-3 flex items-center gap-3 border border-white/[0.05]">
+                  <div className="w-4 h-4 rounded-full border border-muted-2/50 flex items-center justify-center"><div className="w-1.5 h-1.5 rounded-full bg-muted-2/50" /></div>
+                  <span className="text-sm text-muted-2">Search 50,000+ digital products...</span>
+                  <div className="ml-auto"><div className="px-2 py-0.5 rounded text-xs border border-white/[0.08] text-muted-2">⌘K</div></div>
+                </div>
+                {dashboardItems.map((item, i) => (
+                  <motion.div key={i} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.6 + i * 0.1 }} className="flex items-center gap-3 p-3 rounded-xl bg-surface-3/60 border border-white/[0.04] hover:border-purple-600/20 transition-colors">
+                    <div className="w-10 h-10 rounded-lg flex items-center justify-center text-xs font-black shrink-0" style={{ backgroundColor: item.color + "33", border: `1px solid ${item.color}22` }}>
+                      <span style={{ color: item.color }}>{item.game.slice(0, 2)}</span>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-semibold text-ghost">{item.game}</span>
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold" style={{
+                          backgroundColor: item.badge === "Verified" ? "rgba(16,185,129,0.15)" : item.badge === "Hot" ? "rgba(239,68,68,0.15)" : item.badge === "Featured" ? "rgba(124,58,237,0.15)" : "rgba(59,130,246,0.15)",
+                          color: item.badge === "Verified" ? "#34D399" : item.badge === "Hot" ? "#F87171" : item.badge === "Featured" ? "#A78BFA" : "#60A5FA",
+                        }}>{item.badge}</span>
+                      </div>
+                      <p className="text-xs text-muted truncate">{item.rank}</p>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <p className="text-sm font-bold text-ghost">{item.price}</p>
+                      <p className="text-[10px] text-emerald-400">Instant</p>
+                    </div>
+                  </motion.div>
+                ))}
+                <div className="flex items-center justify-between pt-1">
+                  <div className="text-xs text-muted-2">Showing 4 of 52,847 listings</div>
+                  <div className="flex items-center gap-1">
+                    {[...Array(3)].map((_, i) => <div key={i} className={`w-1.5 h-1.5 rounded-full ${i === 0 ? "bg-purple-500" : "bg-white/20"}`} />)}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="absolute -inset-8 -z-10 rounded-full opacity-30 pointer-events-none" style={{ background: "radial-gradient(ellipse at center, rgba(124,58,237,0.3) 0%, rgba(59,130,246,0.15) 50%, transparent 100%)", filter: "blur(40px)" }} aria-hidden="true" />
+        </motion.div>
+      </div>
+      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background to-transparent pointer-events-none" aria-hidden="true" />
+    </section>
+  );
+}
+```
+
+---
+
+## `src/components/sections/TrustSection.tsx`
+
+```tsx
+"use client";
+
+import { motion } from "framer-motion";
+import { ShieldCheck, Lock, BadgeCheck, Zap, HeadphonesIcon } from "lucide-react";
+
+const trustFeatures = [
+  { icon: Lock, title: "Secure Payments", description: "Escrow-protected transactions with encrypted payment processing. Your money stays safe until delivery is confirmed.", color: "from-blue-500/20 to-blue-600/5", iconBg: "bg-blue-500/15", iconColor: "text-blue-400", border: "border-blue-500/15" },
+  { icon: ShieldCheck, title: "Buyer Protection", description: "Full refund guarantee if your order doesn't arrive or doesn't match the description. No questions asked.", color: "from-emerald-500/20 to-emerald-600/5", iconBg: "bg-emerald-500/15", iconColor: "text-emerald-400", border: "border-emerald-500/15" },
+  { icon: BadgeCheck, title: "Verified Sellers", description: "Every seller goes through identity verification and a performance review process before listing on our platform.", color: "from-purple-500/20 to-purple-600/5", iconBg: "bg-purple-500/15", iconColor: "text-purple-400", border: "border-purple-500/15" },
+  { icon: Zap, title: "Instant Delivery", description: "Most digital products are delivered automatically within seconds of payment. No waiting, no delays.", color: "from-yellow-500/20 to-orange-500/5", iconBg: "bg-yellow-500/15", iconColor: "text-yellow-400", border: "border-yellow-500/15" },
+  { icon: HeadphonesIcon, title: "24/7 Support", description: "Our dedicated support team is available around the clock to resolve any issue within minutes, not days.", color: "from-cyan-500/20 to-cyan-600/5", iconBg: "bg-cyan-500/15", iconColor: "text-cyan-400", border: "border-cyan-500/15" },
+];
+
+export function TrustSection() {
+  return (
+    <section id="trust" className="relative py-20 bg-surface" aria-label="Trust and security features">
+      <div className="section-divider absolute top-0 left-0 right-0" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 0.5 }} className="text-center mb-12">
+          <span className="badge-purple px-4 py-2 rounded-full inline-block text-xs font-semibold tracking-wider mb-4">Why We're Different</span>
+          <h2 className="text-3xl sm:text-4xl font-black text-ghost mb-3">Built on <span className="gradient-text">trust</span> and transparency</h2>
+          <p className="text-muted text-lg max-w-xl mx-auto">Every feature we build starts with one question: does it make our marketplace safer?</p>
+        </motion.div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          {trustFeatures.map((feature, i) => (
+            <motion.article key={feature.title} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ delay: i * 0.08, duration: 0.5, ease: [0.22, 1, 0.36, 1] }} className={`glass-card rounded-2xl p-6 bg-gradient-to-b ${feature.color} border ${feature.border} group`} aria-label={feature.title}>
+              <div className={`w-10 h-10 rounded-xl ${feature.iconBg} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300`}>
+                <feature.icon className={`w-5 h-5 ${feature.iconColor}`} aria-hidden="true" />
+              </div>
+              <h3 className="text-base font-bold text-ghost mb-2 leading-tight">{feature.title}</h3>
+              <p className="text-sm text-muted leading-relaxed">{feature.description}</p>
+            </motion.article>
+          ))}
+        </div>
+      </div>
+      <div className="section-divider absolute bottom-0 left-0 right-0" />
+    </section>
+  );
+}
+```
+
+---
+
+## `src/components/sections/CategoriesSection.tsx`
+
+```tsx
+"use client";
+
+import { motion } from "framer-motion";
+import { ArrowRight, Gamepad2, Sword, Target, Pickaxe, MessageSquare, Gift, Key, Briefcase } from "lucide-react";
+
+const categories = [
+  { icon: Gamepad2, name: "Steam Accounts", description: "Prime, high-level, and game-specific accounts with full history", count: "8,400+ listings", accent: "#66C0F4", gradient: "from-[#1B2838]/60 to-[#66C0F4]/10" },
+  { icon: Target, name: "Valorant", description: "Radiant, Immortal, and smurf accounts with rare skins", count: "12,200+ listings", accent: "#FF4655", gradient: "from-[#FF4655]/20 to-[#FF4655]/5" },
+  { icon: Sword, name: "Fortnite", description: "OG skins, battle passes, and rare cosmetics bundles", count: "9,700+ listings", accent: "#00BFFF", gradient: "from-[#00BFFF]/20 to-[#00BFFF]/5" },
+  { icon: Pickaxe, name: "Minecraft", description: "Java, Bedrock, and premium accounts with capes", count: "4,100+ listings", accent: "#8BC34A", gradient: "from-[#6B8E23]/30 to-[#8BC34A]/10" },
+  { icon: MessageSquare, name: "Discord", description: "Aged accounts, rare badges, and premium Nitro setups", count: "3,200+ listings", accent: "#5865F2", gradient: "from-[#5865F2]/25 to-[#5865F2]/5" },
+  { icon: Gift, name: "Gift Cards", description: "PlayStation, Xbox, Nintendo, Steam, and more", count: "6,500+ listings", accent: "#FCD34D", gradient: "from-[#F59E0B]/20 to-[#FCD34D]/5" },
+  { icon: Key, name: "Software Keys", description: "Windows, Office, antivirus, and professional tools", count: "5,800+ listings", accent: "#22D3EE", gradient: "from-[#06B6D4]/20 to-[#22D3EE]/5" },
+  { icon: Briefcase, name: "Digital Services", description: "Boosting, coaching, leveling, and game services", count: "7,300+ listings", accent: "#A78BFA", gradient: "from-[#8B5CF6]/20 to-[#A78BFA]/5" },
+];
+
+export function CategoriesSection() {
+  return (
+    <section id="categories" className="relative py-24 bg-background" aria-label="Product categories">
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] pointer-events-none" style={{ background: "radial-gradient(ellipse at center, rgba(124,58,237,0.08) 0%, transparent 70%)", filter: "blur(60px)" }} aria-hidden="true" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between mb-12 gap-4">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 0.5 }}>
+            <span className="badge-purple px-4 py-2 rounded-full inline-block text-xs font-semibold tracking-wider mb-4">Categories</span>
+            <h2 className="text-3xl sm:text-4xl font-black text-ghost">Find exactly what <span className="gradient-text">you're looking for</span></h2>
+          </motion.div>
+          <motion.a href="#marketplace" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.2 }} className="inline-flex items-center gap-2 text-sm font-medium text-purple-400 hover:text-purple-300 transition-colors group whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 rounded">
+            View all categories <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
+          </motion.a>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" role="list">
+          {categories.map((cat, i) => (
+            <motion.a key={cat.name} href="#marketplace" role="listitem" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ delay: i * 0.06, duration: 0.5, ease: [0.22, 1, 0.36, 1] }} whileHover={{ y: -4 }}
+              className={`relative rounded-2xl p-5 bg-gradient-to-br ${cat.gradient} border border-white/[0.06] group cursor-pointer overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500`}
+              style={{ boxShadow: "0 1px 0 rgba(255,255,255,0.04), 0 4px 24px rgba(0,0,0,0.3)" }}
+              aria-label={`Browse ${cat.name} — ${cat.count}`}>
+              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" style={{ background: `radial-gradient(circle at 30% 30%, ${cat.accent}18 0%, transparent 70%)` }} aria-hidden="true" />
+              <div className="w-11 h-11 rounded-xl flex items-center justify-center mb-4 transition-transform duration-300 group-hover:scale-110" style={{ backgroundColor: cat.accent + "22", border: `1px solid ${cat.accent}30` }}>
+                <cat.icon className="w-5 h-5" style={{ color: cat.accent }} aria-hidden="true" />
+              </div>
+              <h3 className="font-bold text-ghost mb-1 group-hover:text-white transition-colors">{cat.name}</h3>
+              <p className="text-sm text-muted leading-relaxed mb-3">{cat.description}</p>
+              <div className="inline-flex items-center gap-1 text-xs font-semibold" style={{ color: cat.accent }}>
+                {cat.count} <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
+              </div>
+            </motion.a>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+---
+
+## `src/components/sections/MarketplacePreview.tsx`
+
+```tsx
+"use client";
+
+import { motion } from "framer-motion";
+import { Star, ShieldCheck, ArrowRight, Zap } from "lucide-react";
+
+const products = [
+  { id: 1, game: "Valorant", title: "Radiant Account — 200+ Skins", description: "Full immortal/radiant history, rare knife skins, Reaver + Prime collections", price: "$189.99", originalPrice: "$249.99", rating: 4.9, reviews: 847, seller: "EliteVault", sellerLevel: "Top Seller", delivery: "Instant", badge: "Featured", badgeColor: "#8B5CF6", accentColor: "#FF4655", gameShort: "VAL" },
+  { id: 2, game: "Steam", title: "Prime Account — 3,200h Playtime", description: "CS2 Prime, 10-year badge, DOTA 2 Herald, massive game library included", price: "$64.99", originalPrice: null, rating: 4.8, reviews: 1204, seller: "SteamPro99", sellerLevel: "Verified", delivery: "< 1 min", badge: "Best Value", badgeColor: "#10B981", accentColor: "#66C0F4", gameShort: "STM" },
+  { id: 3, game: "Fortnite", title: "OG Renegade Raider Account", description: "Chapter 1 OG skins, Renegade Raider, Black Knight, full set of exclusives", price: "$349.00", originalPrice: "$420.00", rating: 5.0, reviews: 312, seller: "OGMarket", sellerLevel: "Top Seller", delivery: "Instant", badge: "Rare", badgeColor: "#F59E0B", accentColor: "#00BFFF", gameShort: "FN" },
+  { id: 4, game: "Minecraft", title: "Java + Bedrock Bundle", description: "Full access account, OG username, Minecon 2016 cape, clean history", price: "$22.99", originalPrice: null, rating: 4.7, reviews: 2156, seller: "DigitalMine", sellerLevel: "Verified", delivery: "< 5 min", badge: "Hot", badgeColor: "#EF4444", accentColor: "#8BC34A", gameShort: "MC" },
+  { id: 5, game: "Gift Cards", title: "PlayStation Store $100", description: "US region PSN gift card, instant code delivery, never expires", price: "$89.99", originalPrice: "$100.00", rating: 4.9, reviews: 5821, seller: "CardKing", sellerLevel: "Top Seller", delivery: "Instant", badge: "Popular", badgeColor: "#3B82F6", accentColor: "#003087", gameShort: "PSN" },
+  { id: 6, game: "Software", title: "Windows 11 Pro Key", description: "Genuine Microsoft license, lifetime activation, all future updates included", price: "$14.99", originalPrice: "$199.99", rating: 4.8, reviews: 9340, seller: "KeysVault", sellerLevel: "Verified", delivery: "Instant", badge: "Best Deal", badgeColor: "#06B6D4", accentColor: "#00A4EF", gameShort: "WIN" },
+];
+
+function StarRating({ rating, reviews }: { rating: number; reviews: number }) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <div className="flex items-center" aria-label={`${rating} stars out of 5`}>
+        {[...Array(5)].map((_, i) => <Star key={i} className={`w-3 h-3 ${i < Math.floor(rating) ? "text-yellow-400 fill-yellow-400" : "text-white/20"}`} aria-hidden="true" />)}
+      </div>
+      <span className="text-xs font-semibold text-yellow-400">{rating}</span>
+      <span className="text-xs text-muted-2">({reviews.toLocaleString()})</span>
+    </div>
+  );
+}
+
+export function MarketplacePreview() {
+  return (
+    <section id="marketplace" className="relative py-24 bg-surface" aria-label="Marketplace preview">
+      <div className="section-divider absolute top-0 left-0 right-0" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between mb-12 gap-4">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 0.5 }}>
+            <span className="badge-purple px-4 py-2 rounded-full inline-block text-xs font-semibold tracking-wider mb-4">Marketplace</span>
+            <h2 className="text-3xl sm:text-4xl font-black text-ghost">Top listings <span className="gradient-text">this week</span></h2>
+            <p className="text-muted mt-2">Hand-picked products from our highest-rated verified sellers.</p>
+          </motion.div>
+          <motion.a href="#marketplace" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="inline-flex items-center gap-2 text-sm font-medium text-purple-400 hover:text-purple-300 transition-colors group whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 rounded">
+            Browse all listings <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
+          </motion.a>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" role="list">
+          {products.map((product, i) => (
+            <motion.article key={product.id} role="listitem" initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ delay: i * 0.07, duration: 0.5, ease: [0.22, 1, 0.36, 1] }} className="product-card rounded-2xl overflow-hidden group" aria-label={`${product.title} — ${product.price}`}>
+              <div className="h-28 relative flex items-end p-4" style={{ background: `linear-gradient(135deg, ${product.accentColor}30 0%, ${product.accentColor}10 100%)`, borderBottom: `1px solid ${product.accentColor}20` }}>
+                <div className="w-12 h-12 rounded-xl flex items-center justify-center text-sm font-black" style={{ backgroundColor: product.accentColor + "33", border: `1px solid ${product.accentColor}50`, color: product.accentColor }}>{product.gameShort}</div>
+                <div className="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-xs font-bold text-white" style={{ backgroundColor: product.badgeColor + "CC" }}>{product.badge}</div>
+              </div>
+              <div className="p-5 space-y-3">
+                <div>
+                  <span className="text-xs font-semibold text-muted-2 uppercase tracking-wide">{product.game}</span>
+                  <h3 className="font-bold text-ghost leading-snug group-hover:text-white transition-colors">{product.title}</h3>
+                  <p className="text-sm text-muted mt-1 leading-relaxed line-clamp-2">{product.description}</p>
+                </div>
+                <StarRating rating={product.rating} reviews={product.reviews} />
+                <div className="flex items-center justify-between text-xs text-muted-2">
+                  <div className="flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                    <span className="font-medium text-muted">{product.seller}</span>
+                    <span className="px-1.5 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-400 font-semibold">{product.sellerLevel}</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Zap className="w-3 h-3 text-blue-400" aria-hidden="true" />
+                    <span>{product.delivery}</span>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between pt-2 border-t border-white/[0.06]">
+                  <div>
+                    <span className="text-xl font-black text-ghost">{product.price}</span>
+                    {product.originalPrice && <span className="text-sm text-muted-2 line-through ml-2">{product.originalPrice}</span>}
+                  </div>
+                  <button className="px-4 py-2 text-sm font-semibold text-white rounded-xl btn-gradient focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-surface transition-all" aria-label={`Buy ${product.title} for ${product.price}`}>
+                    <span>Buy Now</span>
+                  </button>
+                </div>
+              </div>
+            </motion.article>
+          ))}
+        </div>
+      </div>
+      <div className="section-divider absolute bottom-0 left-0 right-0" />
+    </section>
+  );
+}
+```
+
+---
+
+## `src/components/sections/StatsSection.tsx`
+
+```tsx
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { motion, useInView } from "framer-motion";
+import { Users, ShoppingBag, TrendingUp, Star } from "lucide-react";
+
+function useCountUp(target: number, duration: number, started: boolean) {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (!started) return;
+    let startTime: number;
+    const step = (timestamp: number) => {
+      if (!startTime) startTime = timestamp;
+      const progress = Math.min((timestamp - startTime) / (duration * 1000), 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setCount(Math.floor(eased * target));
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, [target, duration, started]);
+  return count;
+}
+
+const stats = [
+  { icon: Users, label: "Active Users", value: 250, suffix: "K+", description: "Buyers and sellers on our platform", color: "text-purple-400", iconBg: "bg-purple-500/15", glow: "rgba(124,58,237,0.2)" },
+  { icon: ShoppingBag, label: "Orders Completed", value: 50, suffix: "K+", description: "Successful transactions processed", color: "text-blue-400", iconBg: "bg-blue-500/15", glow: "rgba(59,130,246,0.2)" },
+  { icon: TrendingUp, label: "Success Rate", value: 999, suffix: "%", displayValue: "99.9", description: "Of orders completed without dispute", color: "text-emerald-400", iconBg: "bg-emerald-500/15", glow: "rgba(16,185,129,0.2)" },
+  { icon: Star, label: "Average Rating", value: 49, suffix: "★", displayValue: "4.9", description: "Based on 50,000+ verified reviews", color: "text-yellow-400", iconBg: "bg-yellow-500/15", glow: "rgba(245,158,11,0.2)" },
+];
+
+function StatCard({ stat, started, index }: { stat: typeof stats[0]; started: boolean; index: number }) {
+  const rawCount = useCountUp(stat.value, 2, started);
+  const displayCount = (stat as any).displayValue ?? rawCount;
+  return (
+    <motion.div initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ delay: index * 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }} className="stat-card glass-card rounded-2xl p-8 text-center group relative overflow-hidden">
+      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" style={{ background: `radial-gradient(circle at center, ${stat.glow} 0%, transparent 70%)` }} aria-hidden="true" />
+      <div className={`w-12 h-12 rounded-2xl ${stat.iconBg} flex items-center justify-center mx-auto mb-5 group-hover:scale-110 transition-transform duration-300`}>
+        <stat.icon className={`w-6 h-6 ${stat.color}`} aria-hidden="true" />
+      </div>
+      <div className="stat-number mb-1" aria-live="polite">
+        <span className={`text-4xl sm:text-5xl font-black ${stat.color}`}>{started ? displayCount : "0"}</span>
+        <span className={`text-2xl font-black ${stat.color} ml-1`}>{stat.suffix}</span>
+      </div>
+      <p className="text-sm font-semibold text-ghost mb-1">{stat.label}</p>
+      <p className="text-xs text-muted leading-relaxed">{stat.description}</p>
+    </motion.div>
+  );
+}
+
+export function StatsSection() {
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  return (
+    <section id="stats" className="relative py-24 bg-background overflow-hidden" aria-label="Platform statistics">
+      <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse 60% 40% at 50% 50%, rgba(124,58,237,0.08) 0%, transparent 70%)" }} aria-hidden="true" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 0.5 }} className="text-center mb-16">
+          <span className="badge-purple px-4 py-2 rounded-full inline-block text-xs font-semibold tracking-wider mb-4">By The Numbers</span>
+          <h2 className="text-3xl sm:text-4xl font-black text-ghost">A marketplace built for <span className="gradient-text">scale</span></h2>
+          <p className="text-muted text-lg max-w-lg mx-auto mt-3">Thousands of transactions happen on Buyer.gg every day, all protected by our security systems.</p>
+        </motion.div>
+        <div ref={ref} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {stats.map((stat, i) => <StatCard key={stat.label} stat={stat} started={isInView} index={i} />)}
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+---
+
+## `src/components/sections/FeaturesSection.tsx`
+
+```tsx
+"use client";
+
+import { motion } from "framer-motion";
+import { ShieldCheck, Zap, Search, CreditCard, Globe, Lock } from "lucide-react";
+
+const features = [
+  { icon: ShieldCheck, title: "Escrow-Protected Payments", description: "Your payment is held securely until you confirm receipt. Funds are only released to the seller after you've verified everything is correct.", gradient: "from-emerald-500/15 to-teal-500/5", iconColor: "text-emerald-400", iconBg: "bg-emerald-500/15", border: "hover:border-emerald-500/25" },
+  { icon: Zap, title: "Automated Delivery", description: "Our smart delivery system sends account credentials, codes, or product keys instantly upon payment confirmation — no waiting for sellers to come online.", gradient: "from-yellow-500/15 to-orange-500/5", iconColor: "text-yellow-400", iconBg: "bg-yellow-500/15", border: "hover:border-yellow-500/25" },
+  { icon: Search, title: "Advanced Search & Filters", description: "Find exactly what you need with powerful filters: game, price range, seller rating, delivery time, region, and dozens of game-specific attributes.", gradient: "from-blue-500/15 to-indigo-500/5", iconColor: "text-blue-400", iconBg: "bg-blue-500/15", border: "hover:border-blue-500/25" },
+  { icon: CreditCard, title: "20+ Payment Methods", description: "Pay your way with Visa, Mastercard, PayPal, crypto (BTC, ETH, USDT), Apple Pay, Google Pay, and many regional payment options.", gradient: "from-purple-500/15 to-violet-500/5", iconColor: "text-purple-400", iconBg: "bg-purple-500/15", border: "hover:border-purple-500/25" },
+  { icon: Globe, title: "Global Marketplace", description: "Buy and sell with users in 150+ countries. Automatic currency conversion, localized listings, and regional payment methods available.", gradient: "from-cyan-500/15 to-sky-500/5", iconColor: "text-cyan-400", iconBg: "bg-cyan-500/15", border: "hover:border-cyan-500/25" },
+  { icon: Lock, title: "Privacy First", description: "Your personal information is never shared with sellers. Transactions appear as generic charges. Two-factor authentication and end-to-end encryption built in.", gradient: "from-rose-500/15 to-pink-500/5", iconColor: "text-rose-400", iconBg: "bg-rose-500/15", border: "hover:border-rose-500/25" },
+];
+
+export function FeaturesSection() {
+  return (
+    <section id="features" className="relative py-24 bg-surface" aria-label="Platform features">
+      <div className="section-divider absolute top-0 left-0 right-0" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 0.5 }} className="text-center mb-16">
+          <span className="badge-purple px-4 py-2 rounded-full inline-block text-xs font-semibold tracking-wider mb-4">Why Buyer.gg</span>
+          <h2 className="text-3xl sm:text-4xl font-black text-ghost mb-4">Everything you need, <span className="gradient-text">nothing you don't</span></h2>
+          <p className="text-muted text-lg max-w-xl mx-auto">We obsess over the details so that buying and selling digital products feels effortless and completely safe.</p>
+        </motion.div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {features.map((feature, i) => (
+            <motion.article key={feature.title} initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ delay: i * 0.08, duration: 0.5, ease: [0.22, 1, 0.36, 1] }} whileHover={{ y: -4 }}
+              className={`relative rounded-2xl p-7 bg-gradient-to-br ${feature.gradient} border border-white/[0.06] ${feature.border} group transition-all duration-300 overflow-hidden`}
+              style={{ boxShadow: "0 1px 0 rgba(255,255,255,0.04), 0 4px 24px rgba(0,0,0,0.3)" }}>
+              <div className={`w-12 h-12 rounded-2xl ${feature.iconBg} flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-300`}>
+                <feature.icon className={`w-6 h-6 ${feature.iconColor}`} aria-hidden="true" />
+              </div>
+              <h3 className="text-lg font-bold text-ghost mb-3">{feature.title}</h3>
+              <p className="text-sm text-muted leading-relaxed">{feature.description}</p>
+            </motion.article>
+          ))}
+        </div>
+      </div>
+      <div className="section-divider absolute bottom-0 left-0 right-0" />
+    </section>
+  );
+}
+```
+
+---
+
+## `src/components/sections/TestimonialsSection.tsx`
+
+```tsx
+"use client";
+
+import { motion } from "framer-motion";
+import { Star, Quote } from "lucide-react";
+
+const testimonials = [
+  { name: "Marcus T.", handle: "@marcusplays", avatar: "MT", avatarColor: "#7C3AED", role: "Competitive FPS Player", rating: 5, review: "I've been using Buyer.gg for six months to buy Valorant accounts for different regions. Every single purchase has been flawless — instant delivery, verified credentials, and the accounts are exactly as described. No other marketplace comes close in terms of trust.", product: "Valorant Account", verified: true },
+  { name: "Sarah K.", handle: "@sarahkodes", avatar: "SK", avatarColor: "#3B82F6", role: "Indie Game Developer", rating: 5, review: "As a developer, I buy software keys frequently. Buyer.gg consistently delivers at prices far below retail, and every key has worked first try. The buyer protection actually works too — I had one minor issue and support resolved it in under 10 minutes.", product: "Software Keys", verified: true },
+  { name: "Jordan M.", handle: "@jm_trader", avatar: "JM", avatarColor: "#06B6D4", role: "Digital Asset Trader", rating: 5, review: "I sell accounts here and the seller experience is incredible. The automated delivery system handles everything so I don't need to be online 24/7. My payout arrives within hours and the platform fee is the most competitive I've found anywhere.", product: "Account Seller", verified: true },
+];
+
+export function TestimonialsSection() {
+  return (
+    <section id="testimonials" className="relative py-24 bg-background" aria-label="Customer testimonials">
+      <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse 70% 50% at 50% 100%, rgba(124,58,237,0.07) 0%, transparent 70%)" }} aria-hidden="true" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 0.5 }} className="text-center mb-16">
+          <span className="badge-purple px-4 py-2 rounded-full inline-block text-xs font-semibold tracking-wider mb-4">Reviews</span>
+          <h2 className="text-3xl sm:text-4xl font-black text-ghost mb-3">Trusted by real <span className="gradient-text">buyers and sellers</span></h2>
+          <p className="text-muted text-lg max-w-lg mx-auto">Don't take our word for it — here's what our community has to say.</p>
+        </motion.div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {testimonials.map((t, i) => (
+            <motion.article key={t.name} initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ delay: i * 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }} whileHover={{ y: -4 }} className="glass-card rounded-2xl p-7 flex flex-col gap-5 relative overflow-hidden" aria-label={`Review by ${t.name}`}>
+              <Quote className="absolute top-4 right-4 w-16 h-16 text-white/[0.03]" aria-hidden="true" />
+              <div className="flex items-center gap-1" aria-label={`${t.rating} stars`}>
+                {[...Array(t.rating)].map((_, j) => <Star key={j} className="w-4 h-4 text-yellow-400 fill-yellow-400" aria-hidden="true" />)}
+              </div>
+              <blockquote className="text-muted text-sm leading-relaxed flex-1">"{t.review}"</blockquote>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-500/10 border border-purple-500/15 w-fit">
+                <span className="text-xs font-semibold text-purple-400">{t.product}</span>
+              </div>
+              <div className="flex items-center gap-3 pt-3 border-t border-white/[0.06]">
+                <div className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold text-white shrink-0" style={{ backgroundColor: t.avatarColor }} aria-hidden="true">{t.avatar}</div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-semibold text-ghost">{t.name}</span>
+                    {t.verified && <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-400">Verified</span>}
+                  </div>
+                  <p className="text-xs text-muted-2">{t.handle} · {t.role}</p>
+                </div>
+              </div>
+            </motion.article>
+          ))}
+        </div>
+        <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.3, duration: 0.5 }} className="flex flex-wrap items-center justify-center gap-8 mt-16 pt-12 border-t border-white/[0.06]">
+          {[{ label: "Trustpilot", value: "4.9/5", sub: "8,240 reviews" }, { label: "Google Reviews", value: "4.8/5", sub: "3,100 reviews" }, { label: "App Store", value: "4.9/5", sub: "1,890 ratings" }].map((item) => (
+            <div key={item.label} className="text-center">
+              <div className="text-xl font-black text-ghost">{item.value}</div>
+              <div className="text-xs font-semibold text-purple-400">{item.label}</div>
+              <div className="text-xs text-muted-2">{item.sub}</div>
+            </div>
+          ))}
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+```
+
+---
+
+## `src/components/sections/FAQSection.tsx`
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Plus, Minus } from "lucide-react";
+
+const faqs = [
+  { question: "Is Buyer.gg safe to use?", answer: "Absolutely. Buyer.gg uses escrow-based payments, meaning your money is held securely and only released to the seller after you confirm successful delivery. All sellers are identity-verified, and every transaction is covered by our Buyer Protection guarantee. We've processed over 50,000 orders with a 99.9% success rate." },
+  { question: "How does the buyer protection work?", answer: "If you don't receive your order, receive something different from what was listed, or encounter any issues within 24 hours of purchase, you're eligible for a full refund. Simply open a dispute through your account dashboard and our support team will investigate and resolve it within 24 hours." },
+  { question: "How quickly will I receive my purchase?", answer: "Most products are delivered instantly — within seconds of payment confirmation. Digital keys, codes, and many account types are automatically sent to your email or dashboard. Some manual deliveries (like boosting services) have estimated times listed on the product page." },
+  { question: "What payment methods do you accept?", answer: "We accept Visa, Mastercard, American Express, PayPal, Apple Pay, Google Pay, and various cryptocurrencies including Bitcoin, Ethereum, and USDT. We also support regional payment methods in many countries. All payments are processed through PCI-DSS compliant gateways." },
+  { question: "How do I become a verified seller?", answer: "Sign up for a seller account, complete identity verification (government ID + selfie), and submit your first listing for review. Once approved, you'll receive a Verified badge. Top-performing sellers are eligible for our Top Seller program, which unlocks lower fees and higher visibility." },
+  { question: "What fees does Buyer.gg charge sellers?", answer: "We charge a flat commission on completed sales. Verified sellers pay a lower rate, and Top Sellers get the best rates. There are no listing fees, monthly fees, or hidden charges. You only pay when you make a sale. Full fee details are available in your seller dashboard." },
+  { question: "What happens if I have an issue with my order?", answer: "Contact our 24/7 support team via live chat, email, or our ticket system. For disputes between buyers and sellers, our mediation team reviews all evidence and makes a fair decision within 24 hours. We always prioritize buyer safety while being fair to sellers." },
+];
+
+function FAQItem({ faq, index }: { faq: typeof faqs[0]; index: number }) {
+  const [open, setOpen] = useState(false);
+  const id = `faq-${index}`;
+  return (
+    <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ delay: index * 0.06, duration: 0.5 }} className="border border-white/[0.07] rounded-2xl overflow-hidden transition-colors duration-200 hover:border-white/[0.12]">
+      <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between p-6 text-left bg-surface-2/50 hover:bg-surface-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-inset" aria-expanded={open} aria-controls={id}>
+        <span className="text-base font-semibold text-ghost pr-4">{faq.question}</span>
+        <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors duration-200 ${open ? "bg-purple-500/20 text-purple-400" : "bg-white/[0.05] text-muted"}`}>
+          {open ? <Minus className="w-4 h-4" aria-hidden="true" /> : <Plus className="w-4 h-4" aria-hidden="true" />}
+        </div>
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div id={id} role="region" aria-label={faq.question} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }} className="accordion-content">
+            <div className="px-6 pb-6 text-sm text-muted leading-relaxed border-t border-white/[0.05] pt-4">{faq.answer}</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+
+export function FAQSection() {
+  return (
+    <section id="faq" className="relative py-24 bg-surface" aria-label="Frequently asked questions">
+      <div className="section-divider absolute top-0 left-0 right-0" />
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 0.5 }} className="text-center mb-12">
+          <span className="badge-purple px-4 py-2 rounded-full inline-block text-xs font-semibold tracking-wider mb-4">FAQ</span>
+          <h2 className="text-3xl sm:text-4xl font-black text-ghost mb-3">Common <span className="gradient-text">questions</span></h2>
+          <p className="text-muted text-lg">Everything you need to know before your first transaction.</p>
+        </motion.div>
+        <div className="space-y-3" role="list">
+          {faqs.map((faq, i) => <div key={i} role="listitem"><FAQItem faq={faq} index={i} /></div>)}
+        </div>
+        <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.3 }} className="mt-12 p-6 rounded-2xl bg-gradient-to-r from-purple-500/10 to-blue-500/10 border border-purple-500/15 text-center">
+          <p className="text-ghost font-semibold mb-2">Still have questions?</p>
+          <p className="text-muted text-sm mb-4">Our support team is online 24/7 and typically responds within minutes.</p>
+          <a href="#contact" className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white rounded-xl btn-gradient focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400">
+            <span>Contact Support</span>
+          </a>
+        </motion.div>
+      </div>
+      <div className="section-divider absolute bottom-0 left-0 right-0" />
+    </section>
+  );
+}
+```
+
+---
+
+## `src/components/sections/CTASection.tsx`
+
+```tsx
+"use client";
+
+import { motion } from "framer-motion";
+import { ArrowRight, Zap, ShieldCheck } from "lucide-react";
+
+export function CTASection() {
+  return (
+    <section id="cta" className="relative py-32 bg-background overflow-hidden" aria-label="Call to action — Join Buyer.gg">
+      <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse 80% 60% at 50% 50%, rgba(124,58,237,0.18) 0%, rgba(59,130,246,0.08) 40%, transparent 70%)" }} aria-hidden="true" />
+      <div className="absolute inset-0 hero-grid opacity-20 pointer-events-none" aria-hidden="true" />
+      <div className="absolute top-1/4 left-1/4 w-64 h-64 rounded-full pointer-events-none" style={{ background: "radial-gradient(circle, rgba(124,58,237,0.15) 0%, transparent 70%)", filter: "blur(40px)", animation: "float 7s ease-in-out infinite" }} aria-hidden="true" />
+      <div className="absolute bottom-1/4 right-1/4 w-48 h-48 rounded-full pointer-events-none" style={{ background: "radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 70%)", filter: "blur(40px)", animation: "float 5s ease-in-out infinite 1s" }} aria-hidden="true" />
+
+      <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <motion.div initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 0.5 }} className="mb-8">
+          <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full badge-purple text-xs font-semibold tracking-wider">
+            <Zap className="w-3.5 h-3.5 text-purple-400" aria-hidden="true" />
+            Join 250,000+ users on the #1 digital marketplace
+          </span>
+        </motion.div>
+
+        <motion.h2 initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ delay: 0.1, duration: 0.6, ease: [0.22, 1, 0.36, 1] }} className="text-4xl sm:text-5xl lg:text-6xl font-black text-ghost leading-tight mb-6">
+          Ready to trade <span className="gradient-text">smarter?</span>
+        </motion.h2>
+
+        <motion.p initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2, duration: 0.5 }} className="text-muted text-xl mb-10 max-w-2xl mx-auto">
+          Create your free account in 30 seconds and start buying or selling digital products with complete confidence.
+        </motion.p>
+
+        <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.3, duration: 0.5 }} className="flex flex-wrap items-center justify-center gap-4 mb-10">
+          <a href="#signup" className="group inline-flex items-center gap-2 px-8 py-4 text-lg font-bold text-white rounded-2xl btn-gradient shadow-glow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background" aria-label="Create your free account">
+            <span>Get Started Free</span>
+            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
+          </a>
+          <a href="#marketplace" className="inline-flex items-center gap-2 px-8 py-4 text-lg font-semibold text-ghost rounded-2xl border border-white/[0.12] hover:border-white/[0.22] hover:bg-white/[0.04] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500">
+            Browse First
+          </a>
+        </motion.div>
+
+        <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.4 }} className="flex flex-wrap items-center justify-center gap-6 text-sm text-muted">
+          {[{ icon: ShieldCheck, text: "No credit card required" }, { icon: Zap, text: "Setup in 30 seconds" }, { icon: ShieldCheck, text: "Free buyer protection" }].map(({ icon: Icon, text }) => (
+            <div key={text} className="flex items-center gap-2">
+              <Icon className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+              <span>{text}</span>
+            </div>
+          ))}
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+```
+
+---
+
+## `public/manifest.json`
+
+```json
+{
+  "name": "Buyer.gg",
+  "short_name": "Buyer.gg",
+  "description": "Buy & Sell Digital Assets Safely",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0A0A0F",
+  "theme_color": "#7C3AED",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
+```
+
+---
+
+## `public/robots.txt`
+
+```
+User-agent: *
+Allow: /
+
+Sitemap: https://buyer.gg/sitemap.xml
+```
+
+---
+
+## `public/icon.svg`
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <rect width="32" height="32" rx="8" fill="url(#grad)"/>
+  <path d="M16 6L9 16h5.5L14 26l9-12h-5.5L16 6z" fill="white"/>
+  <defs>
+    <linearGradient id="grad" x1="0" y1="0" x2="32" y2="32">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+  </defs>
+</svg>
+```
+
+---
+
+*Setup: `npm install && npm run dev` — Deploy: `npx vercel`*
